@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samphinehas S. — Software Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #0B0E14;
+  --surface: #12161F;
+  --surface-2: #171C27;
+  --line: rgba(237,239,244,0.09);
+  --text: #EDEFF4;
+  --muted: #8A93A6;
+  --mint: #6EF3D6;
+  --mint-dim: rgba(110,243,214,0.14);
+  --coral: #FF6B4A;
+  --disp: 'Space Grotesk', sans-serif;
+  --body: 'IBM Plex Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+  cursor:none;
+}
+::selection{background:var(--mint);color:var(--bg);}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+button{font-family:inherit;cursor:none;border:none;background:none;color:inherit;}
+
+/* ---------- custom cursor ---------- */
+.cursor-dot, .cursor-ring{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+  border-radius:50%;transform:translate(-50%,-50%);
+}
+.cursor-dot{width:6px;height:6px;background:var(--mint);}
+.cursor-ring{width:32px;height:32px;border:1px solid rgba(110,243,214,0.5);transition:width .2s,height .2s,border-color .2s,background .2s;}
+.cursor-ring.hover{width:56px;height:56px;background:var(--mint-dim);border-color:var(--mint);}
+@media (max-width:860px){.cursor-dot,.cursor-ring{display:none;}body{cursor:auto;}button,a{cursor:pointer;}}
+
+/* ---------- layout helpers ---------- */
+.wrap{max-width:1280px;margin:0 auto;padding:0 48px;}
+@media (max-width:860px){.wrap{padding:0 24px;}}
+section{position:relative;}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--mint);display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:'';width:16px;height:1px;background:var(--mint);display:inline-block;}
+
+/* ---------- nav ---------- */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 48px;
+  background:linear-gradient(to bottom, rgba(11,14,20,0.9), transparent);
+  backdrop-filter:blur(6px);
+}
+@media (max-width:860px){nav{padding:18px 24px;}}
+.nav-brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--muted);}
+.nav-brand .mark{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:var(--disp);
+  color:var(--mint);font-weight:600;
+}
+.nav-links{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:6px;}
+.nav-links a{padding:9px 18px;border-radius:100px;font-size:13px;color:var(--muted);transition:color .25s,background .25s;}
+.nav-links a:hover{color:var(--text);background:var(--surface-2);}
+@media (max-width:860px){.nav-links{display:none;}}
+.status-pill{
+  display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:100px;
+  background:var(--mint-dim);border:1px solid rgba(110,243,214,0.35);
+  font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--mint);
+}
+.status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+/* ---------- hero ---------- */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:90px;overflow:hidden;}
+#hero-canvas{position:absolute;inset:0;z-index:0;opacity:0.85;}
+.hero-inner{position:relative;z-index:2;}
+.hero-kicker{margin-bottom:28px;}
+.hero-title{
+  font-family:var(--disp);font-weight:600;
+  font-size:clamp(42px, 6.4vw, 92px);
+  line-height:1.03;letter-spacing:-.02em;
+  max-width:16ch;
+}
+.hero-title .accent{color:var(--mint);font-style:normal;}
+.hero-sub{
+  margin-top:28px;max-width:540px;color:var(--muted);font-size:17px;font-weight:300;
+}
+.hero-cta-row{display:flex;gap:16px;margin-top:40px;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:100px;
+  font-size:14px;font-weight:500;letter-spacing:.02em;position:relative;overflow:hidden;
+}
+.btn-primary{background:var(--mint);color:#08120F;}
+.btn-secondary{border:1px solid var(--line);color:var(--text);}
+.btn-secondary:hover{border-color:var(--mint);}
+.magnetic{transition:transform .15s ease-out;}
+
+.hero-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:56px;align-items:center;}
+@media (max-width:960px){.hero-grid{grid-template-columns:1fr;}}
+.hero-photo{
+  position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;
+  border:1px solid var(--line);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,0.6);
+}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;}
+.hero-photo .tag{
+  position:absolute;top:16px;left:16px;font-family:var(--mono);font-size:11px;color:var(--mint);
+  background:rgba(11,14,20,0.65);padding:6px 12px;border-radius:100px;border:1px solid rgba(110,243,214,0.35);
+  backdrop-filter:blur(4px);
+}
+.hero-photo .loc{
+  position:absolute;bottom:16px;right:16px;font-family:var(--mono);font-size:11px;color:var(--text);
+  background:rgba(11,14,20,0.65);padding:6px 12px;border-radius:100px;border:1px solid var(--line);
+  backdrop-filter:blur(4px);
+}
+@media (max-width:960px){.hero-photo{max-width:340px;aspect-ratio:4/5;}}
+
+.hero-meta{
+  display:flex;gap:56px;margin-top:76px;padding-top:32px;border-top:1px solid var(--line);
+  max-width:640px;
+}
+.hero-meta .stat b{font-family:var(--disp);font-size:30px;font-weight:600;display:block;}
+.hero-meta .stat span{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+
+.scroll-cue{
+  position:absolute;bottom:36px;left:48px;display:flex;align-items:center;gap:12px;z-index:2;
+  font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
+}
+.scroll-cue .line{width:1px;height:36px;background:var(--line);position:relative;overflow:hidden;}
+.scroll-cue .line::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:var(--mint);animation:scrollline 1.8s infinite;}
+@keyframes scrollline{to{top:100%;}}
+
+/* ---------- section titling ---------- */
+.section-head{margin-bottom:64px;max-width:640px;}
+.section-title{font-family:var(--disp);font-weight:600;font-size:clamp(32px,4vw,50px);letter-spacing:-.01em;margin-top:18px;}
+.section-title em{color:var(--mint);font-style:normal;}
+.section-pad{padding:140px 0;}
+@media (max-width:860px){.section-pad{padding:90px 0;}}
+
+/* ---------- about ---------- */
+#about{border-top:1px solid var(--line);}
+.about-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:80px;align-items:start;}
+@media (max-width:900px){.about-grid{grid-template-columns:1fr;gap:40px;}}
+.about-photo{
+  position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/5;
+  background:var(--surface);border:1px solid var(--line);
+}
+.about-photo .ph-label{
+  position:absolute;bottom:16px;left:16px;font-family:var(--mono);font-size:11px;
+  color:var(--muted);background:rgba(11,14,20,0.7);padding:6px 12px;border-radius:100px;
+  border:1px solid var(--line);
+}
+.about-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;}
+.placeholder-img{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(110,243,214,0.12), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 14px);
+  color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center;padding:20px;
+}
+.about-text p{color:var(--muted);font-size:16px;margin-bottom:20px;font-weight:300;}
+.about-text p:first-child{color:var(--text);font-size:19px;font-weight:400;}
+.about-text .highlight{color:var(--mint);}
+
+.principles{margin-top:56px;display:grid;gap:0;}
+.principle{padding:26px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:70px 1fr;gap:24px;}
+.principle:last-child{border-bottom:1px solid var(--line);}
+.principle .idx{font-family:var(--mono);color:var(--mint);font-size:13px;padding-top:4px;}
+.principle h4{font-family:var(--disp);font-weight:500;font-size:20px;margin-bottom:8px;}
+.principle p{color:var(--muted);font-size:15px;font-weight:300;}
+
+/* ---------- skills ---------- */
+#skills{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+@media (max-width:760px){.skills-grid{grid-template-columns:1fr;}}
+.skill-card{background:var(--bg);padding:32px;transition:background .3s;}
+.skill-card:hover{background:var(--surface-2);}
+.skill-card h4{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{
+  padding:8px 14px;border-radius:100px;background:var(--surface);border:1px solid var(--line);
+  font-size:13px;font-family:var(--mono);transition:all .25s;
+}
+.skill-card:hover .tag{border-color:transparent;}
+.tag:hover{background:var(--mint);color:#08120F;transform:translateY(-2px);}
+
+/* ---------- timeline ---------- */
+.timeline{position:relative;padding-left:32px;}
+.timeline::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--line);}
+.tl-item{position:relative;padding-bottom:52px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-item::before{
+  content:'';position:absolute;left:-37px;top:4px;width:9px;height:9px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--mint);
+}
+.tl-year{font-family:var(--mono);font-size:12px;color:var(--mint);letter-spacing:.06em;margin-bottom:8px;display:block;}
+.tl-item h4{font-family:var(--disp);font-size:22px;font-weight:600;margin-bottom:6px;}
+.tl-item h4 span{color:var(--mint);font-weight:400;}
+.tl-item p{color:var(--muted);font-size:15px;font-weight:300;max-width:560px;}
+.tl-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.tl-tags span{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:100px;}
+
+/* ---------- projects ---------- */
+#work{border-top:1px solid var(--line);}
+.project{
+  display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;
+  padding:80px 0;border-top:1px solid var(--line);
+}
+.project:first-of-type{border-top:none;}
+@media (max-width:900px){.project{grid-template-columns:1fr;gap:32px;}}
+.project:nth-child(even) .project-visual{order:2;}
+.project-visual{
+  border-radius:18px;border:1px solid var(--line);background:var(--surface);
+  aspect-ratio:16/11;position:relative;overflow:hidden;
+  transform-style:preserve-3d;transition:transform .1s ease-out;
+}
+.project-visual .browser-bar{
+  display:flex;gap:6px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);
+}
+.browser-bar span{width:9px;height:9px;border-radius:50%;background:var(--line);}
+.project-visual .ph-body{padding:24px;height:calc(100% - 44px);position:relative;overflow:hidden;}
+.project-tag-float{
+  position:absolute;top:16px;right:16px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;background:var(--mint-dim);color:var(--mint);padding:6px 12px;border-radius:100px;
+  border:1px solid rgba(110,243,214,0.3);
+}
+.proj-num{font-family:var(--mono);color:var(--muted);font-size:13px;letter-spacing:.06em;}
+.project-info h3{
+  font-family:var(--disp);font-weight:600;font-size:clamp(26px,3vw,36px);margin:16px 0 20px;line-height:1.15;
+}
+.project-info h3 em{color:var(--mint);font-style:normal;}
+.project-info p{color:var(--muted);font-size:16px;font-weight:300;margin-bottom:24px;}
+.project-links{display:flex;gap:20px;align-items:center;}
+.proj-link{
+  display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;
+  border-bottom:1px solid var(--mint);color:var(--mint);padding-bottom:2px;
+}
+.proj-role{font-family:var(--mono);font-size:12px;color:var(--muted);}
+
+/* ---------- achievements ---------- */
+#achievements{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:80px 0;}
+.marquee{overflow:hidden;position:relative;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.marquee-track{display:flex;gap:48px;white-space:nowrap;animation:marquee 28s linear infinite;width:max-content;}
+.marquee-track span{font-family:var(--disp);font-size:28px;color:var(--muted);display:flex;align-items:center;gap:48px;}
+.marquee-track span em{color:var(--mint);font-style:normal;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.ach-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px;}
+@media (max-width:860px){.ach-cards{grid-template-columns:1fr;}}
+.ach-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:26px;}
+.ach-card .n{font-family:var(--mono);font-size:11px;color:var(--mint);letter-spacing:.08em;text-transform:uppercase;}
+.ach-card h5{font-family:var(--disp);font-size:19px;font-weight:600;margin:12px 0 6px;}
+.ach-card p{color:var(--muted);font-size:14px;}
+
+/* ---------- contact ---------- */
+#contact{padding:140px 0;}
+.contact-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:80px;}
+@media (max-width:900px){.contact-grid{grid-template-columns:1fr;gap:40px;}}
+.contact-photo{
+  border-radius:20px;overflow:hidden;position:relative;aspect-ratio:4/5;
+  border:1px solid var(--line);background:var(--surface);
+}
+.contact-photo img{width:100%;height:100%;object-fit:cover;}
+.contact-photo .cap{
+  position:absolute;bottom:0;left:0;right:0;padding:28px;
+  background:linear-gradient(to top, rgba(11,14,20,0.95), transparent);
+}
+.contact-photo .cap h4{font-family:var(--disp);font-size:24px;font-weight:600;margin-bottom:6px;}
+.contact-photo .cap span{font-family:var(--mono);font-size:11px;color:var(--mint);}
+.contact-info{display:flex;flex-direction:column;gap:16px;margin-top:36px;}
+.contact-row{display:flex;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line);}
+.contact-row:last-child{border-bottom:1px solid var(--line);}
+.contact-row span:first-child{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.contact-row a{font-size:15px;transition:color .2s;}
+.contact-row a:hover{color:var(--mint);}
+.socials{display:flex;gap:14px;margin-top:32px;}
+.social-btn{
+  width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;transition:all .25s;font-size:13px;font-family:var(--mono);
+}
+.social-btn:hover{background:var(--mint);color:#08120F;border-color:var(--mint);transform:translateY(-3px);}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:60px 0 32px;}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:32px;margin-bottom:60px;}
+.footer-brand{font-family:var(--disp);font-size:32px;font-weight:600;}
+.footer-brand span{color:var(--mint);}
+.footer-links{display:flex;gap:48px;flex-wrap:wrap;}
+.footer-col h5{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;}
+.footer-col a{display:block;font-size:15px;margin-bottom:10px;color:var(--text);}
+.footer-col a:hover{color:var(--mint);}
+.footer-bottom{
+  display:flex;justify-content:space-between;padding-top:28px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:12px;color:var(--muted);flex-wrap:wrap;gap:12px;
+}
+
+/* ---------- reveal utility ---------- */
+/* Visible by default; JS opts elements into the hidden pre-animation state
+   only once GSAP has actually loaded, so content never disappears if a
+   script fails to load (ad-blockers, firewalls, offline CDN, etc). */
+.reveal{opacity:1;}
+.reveal.js-ready{opacity:0;transform:translateY(40px);}
+
+/* fallback no-js */
+.noscript-note{display:none;}
+</style>
+</head>
+<body>
+
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<nav>
+  <div class="nav-brand">
+    <div class="mark">S</div>
+    SAMPHINEHAS S. · COIMBATORE, IN
+  </div>
+  <div class="nav-links">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="status-pill"><span class="dot"></span>Open to internships</div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="wrap hero-inner">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-kicker eyebrow">Portfolio · Vol. I · 2026</div>
+        <h1 class="hero-title">Samphinehas builds systems that <span class="accent">think</span>, see, and ship.</h1>
+        <p class="hero-sub">B.E. Computer Science (AI & ML) undergrad at Sri Eshwar College of Engineering. I build full-stack products and applied-AI tools — from carbon trackers to assistive vision systems — and I ship them under hackathon deadlines.</p>
+        <div class="hero-cta-row">
+          <a href="#work" class="btn btn-primary magnetic">See the work →</a>
+          <a href="#contact" class="btn btn-secondary magnetic">Start a project</a>
+        </div>
+        <div class="hero-meta">
+          <div class="stat"><b>7.82</b><span>CGPA · 4th sem</span></div>
+          <div class="stat"><b>03</b><span>Hackathons entered</span></div>
+          <div class="stat"><b>40+</b><span>LeetCode solved</span></div>
+        </div>
+      </div>
+      <div class="hero-photo reveal">
+        <img src="photos/hero.jpg" alt="Samphinehas S. portrait">
+        <span class="tag">Portrait · 01</span>
+        <span class="loc">Coimbatore, IN</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div>Scroll</div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about" class="section-pad">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="about-photo reveal">
+        <img src="photos/about.jpg" alt="Samphinehas S. — candid portrait">
+        <span class="ph-label">Portrait · 02</span>
+      </div>
+      <div class="about-text">
+        <div class="eyebrow reveal" style="margin-bottom:20px;">About</div>
+        <p class="reveal">I'm Samphinehas — a full-stack developer and AI/ML undergrad who'd rather ship a rough working version than talk about a perfect one.</p>
+        <p class="reveal">Most of what I build sits at the intersection of practical engineering and applied AI: real-time systems with Socket.IO, computer-vision pipelines with YOLOv8, and interfaces that stay out of the way. I completed a MERN-stack internship at Better Tomorrow, and outside of coursework I spend a lot of time in hackathons — the 24-hour kind, where scope forces clarity.</p>
+        <p class="reveal">Based in Coimbatore, India. Currently <span class="highlight">open to internships and freelance work</span>.</p>
+
+        <div class="principles">
+          <div class="principle reveal">
+            <div class="idx">Build</div>
+            <div><h4>Ship the working thing first</h4><p>A rough version that runs teaches me more than a polished spec that doesn't.</p></div>
+          </div>
+          <div class="principle reveal">
+            <div class="idx">Focus</div>
+            <div><h4>AI in service of people</h4><p>From carbon tracking to accessibility tools — I'm drawn to problems where the model has to earn its place.</p></div>
+          </div>
+          <div class="principle reveal">
+            <div class="idx">Pace</div>
+            <div><h4>Comfortable under a countdown</h4><p>Hackathons taught me to scope hard, cut fast, and demo something real.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SKILLS ================= -->
+<section id="skills" class="section-pad">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Toolbox</div>
+      <h2 class="section-title">What I build <em>with</em>.</h2>
+    </div>
+    <div class="skills-grid reveal">
+      <div class="skill-card">
+        <h4>Languages</h4>
+        <div class="tag-row">
+          <span class="tag">C</span><span class="tag">C++</span><span class="tag">Python</span>
+          <span class="tag">Java</span><span class="tag">JavaScript</span><span class="tag">HTML/CSS</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Frameworks</h4>
+        <div class="tag-row">
+          <span class="tag">React.js</span><span class="tag">Next.js</span><span class="tag">Node.js</span>
+          <span class="tag">Express.js</span><span class="tag">Tailwind CSS</span><span class="tag">FastAPI</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Data & Infra</h4>
+        <div class="tag-row">
+          <span class="tag">MongoDB</span><span class="tag">MySQL</span><span class="tag">PostgreSQL</span>
+          <span class="tag">Git</span><span class="tag">Vercel</span><span class="tag">Render</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Applied AI</h4>
+        <div class="tag-row">
+          <span class="tag">OpenCV</span><span class="tag">YOLOv8</span><span class="tag">ML Fundamentals</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Core Concepts</h4>
+        <div class="tag-row">
+          <span class="tag">DSA</span><span class="tag">OOP</span><span class="tag">DBMS</span>
+          <span class="tag">REST APIs</span><span class="tag">UI/UX</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4>Tools</h4>
+        <div class="tag-row">
+          <span class="tag">Postman</span><span class="tag">GitHub CI/CD</span><span class="tag">Canva</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPERIENCE / EDUCATION ================= -->
+<section id="experience" class="section-pad">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Timeline</div>
+      <h2 class="section-title">Experience & <em>education</em>.</h2>
+    </div>
+    <div class="timeline reveal">
+      <div class="tl-item">
+        <span class="tl-year">2025</span>
+        <h4>MERN Stack Intern <span>— Better Tomorrow</span></h4>
+        <p>Hands-on full-stack development building end-to-end web applications with REST APIs and secure backend integration.</p>
+        <div class="tl-tags"><span>MongoDB</span><span>Express.js</span><span>React.js</span><span>Node.js</span><span>REST API</span></div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">2024 — 2028</span>
+        <h4>B.E. Computer Science <span>(AI & ML)</span></h4>
+        <p>Sri Eshwar College of Engineering. Current CGPA 7.82 through 4th semester.</p>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">2023 — 2024</span>
+        <h4>Higher Secondary <span>— Kendriya Vidyalaya</span></h4>
+        <p>Scored 82%.</p>
+      </div>
+      <div class="tl-item">
+        <span class="tl-year">2021 — 2022</span>
+        <h4>Secondary Schooling <span>— Kendriya Vidyalaya</span></h4>
+        <p>Scored 88%.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORK / PROJECTS ================= -->
+<section id="work" class="section-pad">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Selected Work</div>
+      <h2 class="section-title">Things I've <em>shipped</em>.</h2>
+    </div>
+
+    <div class="project reveal">
+      <div class="project-visual" data-tilt>
+        <div class="browser-bar"><span></span><span></span><span></span></div>
+        <div class="ph-body">
+          <svg viewBox="0 0 560 340" style="width:100%;height:100%;border-radius:10px;background:#0D1119;">
+            <defs>
+              <radialGradient id="ecoGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#6EF3D6" stop-opacity="0.9"/>
+                <stop offset="60%" stop-color="#2FA98C" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#0D1119" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="ecoCore" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#B8FCEE"/>
+                <stop offset="45%" stop-color="#4FD9BA"/>
+                <stop offset="100%" stop-color="#0F5D4C"/>
+              </radialGradient>
+            </defs>
+            <text x="24" y="34" fill="#8A93A6" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1">EARTHPULSE · REAL-TIME SIMULATOR</text>
+            <circle cx="200" cy="185" r="110" fill="url(#ecoGlow)"/>
+            <circle cx="200" cy="185" r="66" fill="url(#ecoCore)"/>
+            <ellipse cx="200" cy="185" rx="92" ry="30" fill="none" stroke="#6EF3D6" stroke-opacity="0.35" stroke-width="1"/>
+            <ellipse cx="200" cy="185" rx="92" ry="30" fill="none" stroke="#6EF3D6" stroke-opacity="0.2" stroke-width="1" transform="rotate(35 200 185)"/>
+            <circle cx="292" cy="170" r="4" fill="#6EF3D6"/>
+            <circle cx="108" cy="205" r="3" fill="#6EF3D6" opacity="0.7"/>
+            <circle cx="235" cy="255" r="2.5" fill="#FF6B4A"/>
+            <!-- side stat panels -->
+            <g font-family="JetBrains Mono, monospace">
+              <rect x="352" y="26" width="184" height="64" rx="8" fill="#12161F" stroke="#232838"/>
+              <text x="368" y="50" fill="#8A93A6" font-size="10">CARBON SAVED</text>
+              <text x="368" y="74" fill="#EDEFF4" font-size="20" font-weight="600">128.4 kg</text>
+
+              <rect x="352" y="100" width="184" height="64" rx="8" fill="#12161F" stroke="#232838"/>
+              <text x="368" y="124" fill="#8A93A6" font-size="10">ACTIVITY STREAK</text>
+              <text x="368" y="148" fill="#6EF3D6" font-size="20" font-weight="600">14 days</text>
+
+              <rect x="352" y="174" width="184" height="64" rx="8" fill="#12161F" stroke="#232838"/>
+              <text x="368" y="198" fill="#8A93A6" font-size="10">ACHIEVEMENTS</text>
+              <text x="368" y="222" fill="#EDEFF4" font-size="20" font-weight="600">9 / 20</text>
+            </g>
+            <!-- bottom activity bars -->
+            <g>
+              <rect x="24" y="290" width="512" height="1" fill="#232838"/>
+              <text x="24" y="312" fill="#8A93A6" font-family="JetBrains Mono, monospace" font-size="10">TODAY'S EMISSIONS BY CATEGORY</text>
+              <rect x="24" y="322" width="90" height="6" rx="3" fill="#6EF3D6"/>
+              <rect x="122" y="322" width="60" height="6" rx="3" fill="#2FA98C"/>
+              <rect x="190" y="322" width="40" height="6" rx="3" fill="#FF6B4A"/>
+              <rect x="238" y="322" width="24" height="6" rx="3" fill="#3A4256"/>
+            </g>
+          </svg>
+        </div>
+        <div class="project-tag-float">Live Build</div>
+      </div>
+      <div class="project-info">
+        <span class="proj-num">Project 01 — July 2026</span>
+        <h3>EcoTrack — <em>EarthPulse</em> carbon simulator</h3>
+        <p>A zero-dependency, framework-free carbon footprint web app. Visualizes environmental impact through an interactive real-time planetary simulator, with offline activity tracking, personalized emission analytics, and achievement-based gamification — rendering optimized with custom vector math and particle physics.</p>
+        <div class="tl-tags" style="margin-bottom:24px;">
+          <span>HTML5 Canvas</span><span>JavaScript</span><span>CSS3</span><span>LocalStorage</span>
+        </div>
+        <div class="project-links">
+          <a class="proj-link" href="https://github.com/samphinehas/carbonfootprint.git" target="_blank" rel="noopener">View on GitHub →</a>
+          <span class="proj-role">Role — Solo Builder</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="project-visual" data-tilt>
+        <div class="browser-bar"><span></span><span></span><span></span></div>
+        <div class="ph-body">
+          <svg viewBox="0 0 560 340" style="width:100%;height:100%;border-radius:10px;background:#0D1119;">
+            <defs>
+              <linearGradient id="lensScan" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6EF3D6" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#6EF3D6" stop-opacity="0.12"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="560" height="340" fill="url(#lensScan)"/>
+            <!-- simulated camera scene: simple geometric "room" -->
+            <rect x="40" y="60" width="480" height="220" rx="6" fill="#11161F" stroke="#232838"/>
+            <rect x="40" y="240" width="480" height="40" fill="#171C27"/>
+            <rect x="330" y="90" width="70" height="150" rx="4" fill="#1C2230"/>
+            <circle cx="150" cy="170" r="34" fill="#1C2230"/>
+
+            <!-- bounding boxes -->
+            <g font-family="JetBrains Mono, monospace" font-size="10">
+              <rect x="118" y="128" width="66" height="86" fill="none" stroke="#6EF3D6" stroke-width="1.5"/>
+              <rect x="118" y="114" width="86" height="16" fill="#6EF3D6"/>
+              <text x="122" y="126" fill="#08120F" font-weight="600">PERSON · 0.94</text>
+
+              <rect x="322" y="82" width="86" height="160" fill="none" stroke="#FF6B4A" stroke-width="1.5"/>
+              <rect x="322" y="66" width="66" height="16" fill="#FF6B4A"/>
+              <text x="326" y="78" fill="#08120F" font-weight="600">DOOR · 0.89</text>
+
+              <rect x="420" y="150" width="60" height="60" fill="none" stroke="#6EF3D6" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <text x="420" y="222" fill="#6EF3D6">OBSTACLE · 0.81</text>
+            </g>
+
+            <!-- corner reticles -->
+            <g stroke="#6EF3D6" stroke-width="2" fill="none" opacity="0.6">
+              <path d="M40 76 L40 60 L56 60"/>
+              <path d="M504 60 L520 60 L520 76"/>
+              <path d="M40 264 L40 280 L56 280"/>
+              <path d="M504 280 L520 280 L520 264"/>
+            </g>
+
+            <!-- bottom voice bar -->
+            <g transform="translate(24,296)">
+              <text fill="#8A93A6" font-family="JetBrains Mono, monospace" font-size="10">VOICE GUIDANCE — "Person ahead, 2 meters"</text>
+              <g transform="translate(0,14)" fill="#6EF3D6">
+                <rect x="0" y="6" width="3" height="8"/>
+                <rect x="6" y="2" width="3" height="16"/>
+                <rect x="12" y="8" width="3" height="4"/>
+                <rect x="18" y="0" width="3" height="20"/>
+                <rect x="24" y="5" width="3" height="10"/>
+                <rect x="30" y="3" width="3" height="14"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="project-tag-float">Computer Vision</div>
+      </div>
+      <div class="project-info">
+        <span class="proj-num">Project 02 — February 2026</span>
+        <h3>AccessLens — assistive <em>vision</em> system</h3>
+        <p>An AI-powered navigation aid for visually impaired individuals. Real-time object detection and distance estimation using YOLOv8 and OpenCV, with voice-guided navigation through pyttsx3 delivering instant obstacle alerts — tuned for inference speed and real-world accuracy.</p>
+        <div class="tl-tags" style="margin-bottom:24px;">
+          <span>Python</span><span>OpenCV</span><span>YOLOv8</span><span>pyttsx3</span>
+        </div>
+        <div class="project-links">
+          <a class="proj-link" href="https://github.com/samphinehas/AccessLens.git" target="_blank" rel="noopener">View on GitHub →</a>
+          <span class="proj-role">Role — ML Engineer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="project-visual" data-tilt>
+        <div class="browser-bar"><span></span><span></span><span></span></div>
+        <div class="ph-body">
+          <svg viewBox="0 0 560 340" style="width:100%;height:100%;border-radius:10px;background:#0D1119;">
+            <text x="24" y="30" fill="#8A93A6" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1">TEAM LEADERBOARD</text>
+            <g font-family="JetBrains Mono, monospace" font-size="11">
+              <!-- rows -->
+              <g>
+                <rect x="24" y="44" width="320" height="46" rx="8" fill="#12161F" stroke="#2A3346"/>
+                <circle cx="48" cy="67" r="12" fill="#6EF3D6"/>
+                <text x="70" y="63" fill="#EDEFF4" font-size="12" font-weight="600">Arjun R.</text>
+                <text x="70" y="78" fill="#8A93A6" font-size="9">CAPTAIN</text>
+                <rect x="180" y="70" width="120" height="6" rx="3" fill="#232838"/>
+                <rect x="180" y="70" width="98" height="6" rx="3" fill="#6EF3D6"/>
+                <text x="308" y="63" fill="#6EF3D6" font-size="11">2,340 XP</text>
+              </g>
+              <g>
+                <rect x="24" y="96" width="320" height="46" rx="8" fill="#12161F" stroke="#1C2230"/>
+                <circle cx="48" cy="119" r="12" fill="#3A4256"/>
+                <text x="70" y="115" fill="#EDEFF4" font-size="12" font-weight="600">Sam P.</text>
+                <text x="70" y="130" fill="#8A93A6" font-size="9">ATHLETE</text>
+                <rect x="180" y="122" width="120" height="6" rx="3" fill="#232838"/>
+                <rect x="180" y="122" width="76" height="6" rx="3" fill="#FF6B4A"/>
+                <text x="308" y="115" fill="#EDEFF4" font-size="11">1,890 XP</text>
+              </g>
+              <g>
+                <rect x="24" y="148" width="320" height="46" rx="8" fill="#12161F" stroke="#1C2230"/>
+                <circle cx="48" cy="171" r="12" fill="#3A4256"/>
+                <text x="70" y="167" fill="#EDEFF4" font-size="12" font-weight="600">Divya K.</text>
+                <text x="70" y="182" fill="#8A93A6" font-size="9">ATHLETE</text>
+                <rect x="180" y="174" width="120" height="6" rx="3" fill="#232838"/>
+                <rect x="180" y="174" width="58" height="6" rx="3" fill="#6EF3D6"/>
+                <text x="308" y="167" fill="#EDEFF4" font-size="11">1,402 XP</text>
+              </g>
+            </g>
+
+            <!-- live badge -->
+            <g transform="translate(280,20)">
+              <rect width="64" height="20" rx="10" fill="#1B3A32" stroke="#6EF3D6"/>
+              <circle cx="14" cy="10" r="3" fill="#6EF3D6"/>
+              <text x="24" y="14" fill="#6EF3D6" font-family="JetBrains Mono, monospace" font-size="9">LIVE</text>
+            </g>
+
+            <!-- analytics panel -->
+            <g font-family="JetBrains Mono, monospace">
+              <rect x="364" y="44" width="172" height="150" rx="8" fill="#12161F" stroke="#232838"/>
+              <text x="380" y="66" fill="#8A93A6" font-size="10">TRAINING LOAD</text>
+              <polyline points="380,150 405,130 430,140 455,105 480,118 505,84 520,96" fill="none" stroke="#6EF3D6" stroke-width="2"/>
+              <circle cx="520" cy="96" r="3" fill="#6EF3D6"/>
+              <line x1="380" y1="172" x2="520" y2="172" stroke="#232838"/>
+              <text x="380" y="188" fill="#8A93A6" font-size="9">MON</text>
+              <text x="500" y="188" fill="#8A93A6" font-size="9">SUN</text>
+            </g>
+
+            <!-- chat strip -->
+            <g font-family="JetBrains Mono, monospace">
+              <rect x="24" y="206" width="512" height="74" rx="8" fill="#12161F" stroke="#232838"/>
+              <text x="40" y="228" fill="#8A93A6" font-size="10">TEAM CHAT</text>
+              <circle cx="44" cy="248" r="8" fill="#6EF3D6"/>
+              <rect x="58" y="242" width="150" height="14" rx="7" fill="#1C2230"/>
+              <circle cx="44" cy="268" r="8" fill="#FF6B4A"/>
+              <rect x="58" y="262" width="110" height="14" rx="7" fill="#1C2230"/>
+              <text x="420" y="252" fill="#6EF3D6" font-size="9">● typing…</text>
+            </g>
+          </svg>
+        </div>
+        <div class="project-tag-float">Building Now</div>
+      </div>
+      <div class="project-info">
+        <span class="proj-num">Project 03 — January 2026</span>
+        <h3>GrindHub — sports team <em>management</em></h3>
+        <p>A full-stack sports management platform with real-time team chat, typing indicators, and notifications via Socket.IO. Gamified athlete tracking with hydration logs, XP rewards, and live leaderboards, secured with JWT role-based auth for athletes, captains, and coaches — plus interactive analytics dashboards built with Recharts.</p>
+        <div class="tl-tags" style="margin-bottom:24px;">
+          <span>Next.js</span><span>Express</span><span>MongoDB</span><span>Socket.IO</span><span>Recharts</span>
+        </div>
+        <div class="project-links">
+          <a class="proj-link" href="https://github.com/samphinehas/GrindHub.git" target="_blank" rel="noopener">View on GitHub →</a>
+          <span class="proj-role">Role — Full-Stack Engineer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACHIEVEMENTS ================= -->
+<section id="achievements">
+  <div class="wrap">
+    <div class="section-head reveal" style="margin-bottom:40px;">
+      <div class="eyebrow">Track Record</div>
+      <h2 class="section-title">Rooms I've been <em>invited into</em>.</h2>
+    </div>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track">
+      <span>24-HOUR HACKATHON <em>·</em> DR.NGP INSTITUTE <em>·</em> 2026 <em>·</em> NIRMAVORA HACKATHON <em>·</em> 3RD PRIZE <em>·</em> 2026 <em>·</em> INDIA INNOVATES HACKATHON <em>·</em> 2026 <em>·</em></span>
+      <span>24-HOUR HACKATHON <em>·</em> DR.NGP INSTITUTE <em>·</em> 2026 <em>·</em> NIRMAVORA HACKATHON <em>·</em> 3RD PRIZE <em>·</em> 2026 <em>·</em> INDIA INNOVATES HACKATHON <em>·</em> 2026 <em>·</em></span>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="ach-cards reveal">
+      <div class="ach-card">
+        <span class="n">Hackathon</span>
+        <h5>3rd Prize — Nirmavora</h5>
+        <p>M. Kumarasamy College of Engineering, 2026</p>
+      </div>
+      <div class="ach-card">
+        <span class="n">Coding Profile</span>
+        <h5>LeetCode</h5>
+        <p>40+ problems solved, steady daily streak</p>
+      </div>
+      <div class="ach-card">
+        <span class="n">Certification</span>
+        <h5>C / C++ Training</h5>
+        <p>IIT Bombay, 2024</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="contact-photo reveal">
+        <img src="photos/contact.jpg" alt="Samphinehas S. — contact portrait">
+        <div class="cap">
+          <h4>Let's build something worth shipping.</h4>
+          <span>REPLY WITHIN 48 HOURS · IST</span>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="eyebrow">Get in touch</div>
+        <h2 class="section-title">Have a project <em>worth building?</em></h2>
+        <div class="contact-info">
+          <div class="contact-row"><span>Email</span><a href="mailto:samphinehas.s2024aiml@sece.ac.in">samphinehas.s2024aiml@sece.ac.in</a></div>
+          <div class="contact-row"><span>Phone</span><a href="tel:+918667370527">+91 86673 70527</a></div>
+          <div class="contact-row"><span>Location</span><span style="color:var(--muted);font-size:15px;">Coimbatore, India</span></div>
+        </div>
+        <div class="socials">
+          <a href="https://github.com/samphinehas" target="_blank" rel="noopener" class="social-btn magnetic">GH</a>
+          <a href="https://www.linkedin.com/in/samphinehas-s/" target="_blank" rel="noopener" class="social-btn magnetic">in</a>
+          <a href="https://leetcode.com/u/samphinehas/" target="_blank" rel="noopener" class="social-btn magnetic">LC</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">Samphinehas<span>.</span></div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>Elsewhere</h5>
+          <a href="https://github.com/samphinehas" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/samphinehas-s/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://leetcode.com/u/samphinehas/" target="_blank" rel="noopener">LeetCode ↗</a>
+        </div>
+        <div class="footer-col">
+          <h5>Site</h5>
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Samphinehas S. All rights reserved.</span>
+      <span>Open to internships & freelance</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
